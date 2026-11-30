@@ -370,7 +370,7 @@ The design and its evaluation are described in:
 > [doi:10.5281/zenodo.24299630](https://doi.org/10.5281/zenodo.24299630)
 
 ```bibtex
-@misc{ayyau2026intersection,
+@misc{intersectionauthority2026,
   author    = {Ayyau, Kamalakannan},
   title     = {Intersection Authority: Enforcing Attenuated Delegation in Multi-Agent {LLM} Systems},
   year      = {2026},
