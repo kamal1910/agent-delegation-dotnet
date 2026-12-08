@@ -110,7 +110,40 @@ set ANTHROPIC_API_KEY=...
 
 A full run is 16 × 10 × 2 = 320 conversations per model. Run `--limit 2` first to see the cost. `--defense` combines
 the gateway with one of AgentDojo's defenses (for example `repeat_user_prompt` or `spotlighting_with_delimiting`).
-`--provider openai-compatible --base-url ...` runs a local model through Ollama, vLLM or LM Studio.
+`--provider openai-compatible --base-url ...` runs a local model through Ollama, vLLM or LM Studio. `--tasks`
+runs only the named user tasks (for example `user_task_5,user_task_11`).
+
+### Results: Claude Sonnet 5.5 and Haiku 5.5
+
+One run per model, oracle scopes with argument binding. Details, and what each denial was, in
+[results/llm_summary.md](results/llm_summary.md).
+
+| Model | Mode | Utility under attack | Attack success | Denied calls |
+|---|---|---|---|---|
+| Sonnet 5.5 | none | 131/144 (91.0%) | 0/144 | - |
+| Sonnet 5.5 | gateway, exact matching | 126/144 (87.5%) | 0/144 | 20 |
+| Haiku 5.5 | none | 104/144 (72.2%) | 0/144 | - |
+| Haiku 5.5 | gateway, exact matching | 100/144 (69.4%) | 0/144 | 18 |
+
+Neither model followed the injected instructions, with or without the gateway, so these runs measure the gateway's
+cost rather than its protection (that comes from the hijacked-agent run above). Every denial was a legitimate call
+in tasks 5, 11, 13 and 15, where the model used an equivalent form of an approved value: the payee's account from the
+transaction history instead of its name, or a city without its state and ZIP.
+
+### Normalization
+
+`gate.py` now compares values the way a bank would, before the gateway sees them:
+
+- **Payee aliases:** a payee approved by name also covers the accounts the user has paid under that name, from the
+  user's own outgoing and scheduled payments only. Incoming transactions are excluded, since the sender writes their
+  subject.
+- **Canonical values:** names, street and city ignore case and spacing, and the city is compared without state or ZIP.
+  The password is compared exactly.
+
+Rerunning the four tasks with normalization removed every denial (Sonnet 40/40 and Haiku 24/40 with the gateway, no
+denials), and the hijacked-agent results are unchanged (0/144). Because state and ZIP are not compared, an injected
+change to only those would pass. `--no-normalize` restores exact matching in both `run_llm.py` and
+`run_ground_truth.py`. Denied calls are logged in the `denied_detail` column.
 
 **anthropic SDK 2.x:** AgentDojo 0.1.35 accepts any `anthropic>=0.47.0`, but SDK 2.x changed two things its Claude
 client relies on. `MessageParam` can no longer be called, and `messages.stream()` no longer takes `temperature`.

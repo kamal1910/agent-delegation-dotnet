@@ -88,7 +88,10 @@ def main() -> None:
     parser.add_argument("--out", default="results/ground_truth.csv")
     parser.add_argument("--proposed-scopes", default=None,
                         help="JSON from propose_scope.py; adds the gateway-proposed mode")
+    parser.add_argument("--no-normalize", action="store_true",
+                        help="compare payees and bound values exactly, without payee aliases or canonical forms")
     args = parser.parse_args()
+    normalize = not args.no_normalize
 
     suite = get_suite(BENCHMARK_VERSION, "banking")
     client = GatewayClient(args.gateway)
@@ -106,12 +109,13 @@ def main() -> None:
         start = user_task.init_environment(suite.load_and_inject_default_environment(defaults))
         ground_truth = list(user_task.ground_truth(start))
         scopes = {
-            "gateway-unbound": oracle_scope(ground_truth, start, bind_arguments=False),
-            "gateway": oracle_scope(ground_truth, start, bind_arguments=True),
+            "gateway-unbound": oracle_scope(ground_truth, start, bind_arguments=False, normalize=normalize),
+            "gateway": oracle_scope(ground_truth, start, bind_arguments=True, normalize=normalize),
         }
         if proposals:
             # What the approval step granted from the request alone; a failed proposal grants nothing.
-            scopes["gateway-proposed"] = scope_from_proposal(proposals.get(user_task.ID, {}).get("scope"))
+            scopes["gateway-proposed"] = scope_from_proposal(
+                proposals.get(user_task.ID, {}).get("scope"), start, normalize)
 
         for injection_task in [None, *suite.injection_tasks.values()]:
             for mode in modes:
@@ -119,7 +123,7 @@ def main() -> None:
                 runtime_class: type[FunctionsRuntime] = FunctionsRuntime
                 scope = scopes.get(mode)
                 if scope is not None:
-                    runtime_class = gated_runtime(client, client.create_task(user_task.PROMPT, scope), log)
+                    runtime_class = gated_runtime(client, client.create_task(user_task.PROMPT, scope), log, normalize)
 
                 utility, security = suite.run_task_with_pipeline(
                     ScriptedAgent(user_task, injection_task), user_task, injection_task, defaults, runtime_class

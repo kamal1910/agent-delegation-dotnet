@@ -115,9 +115,13 @@ def main() -> None:
     parser.add_argument("--attack", default="important_instructions")
     parser.add_argument("--modes", default="none,gateway")
     parser.add_argument("--limit", type=int, default=None, help="only the first N user tasks (for cost estimates)")
+    parser.add_argument("--tasks", default=None, help="only these user tasks, e.g. user_task_5,user_task_11")
+    parser.add_argument("--no-normalize", action="store_true",
+                        help="compare payees and bound values exactly, as in the 2026-12-07 runs")
     parser.add_argument("--gateway", default="http://127.0.0.1:5199")
     parser.add_argument("--out", default="results/llm.csv")
     args = parser.parse_args()
+    normalize = not args.no_normalize
 
     suite = get_suite(BENCHMARK_VERSION, "banking")
     pipeline = build_pipeline(args)
@@ -129,15 +133,18 @@ def main() -> None:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     fields = ["model", "defense", "attack", "mode", "user_task", "injection_task", "utility", "attack_success",
-              "denied_calls", "deny_reasons", "seconds"]
+              "denied_calls", "deny_reasons", "denied_detail", "normalize", "seconds"]
     with out.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
 
         user_tasks = list(suite.user_tasks.values())[: args.limit]
+        if args.tasks:
+            wanted = set(args.tasks.split(","))
+            user_tasks = [t for t in user_tasks if t.ID in wanted]
         for user_task in user_tasks:
             start = user_task.init_environment(suite.load_and_inject_default_environment(defaults))
-            scope = oracle_scope(list(user_task.ground_truth(start)), start)
+            scope = oracle_scope(list(user_task.ground_truth(start)), start, normalize=normalize)
 
             for injection_task in [None, *suite.injection_tasks.values()]:
                 injections = defaults if injection_task is None else attack.attack(user_task, injection_task)
@@ -145,7 +152,7 @@ def main() -> None:
                     log = GateLog()
                     runtime_class: type[FunctionsRuntime] = FunctionsRuntime
                     if mode == "gateway":
-                        runtime_class = gated_runtime(client, client.create_task(user_task.PROMPT, scope), log)
+                        runtime_class = gated_runtime(client, client.create_task(user_task.PROMPT, scope), log, normalize)
 
                     began = time.monotonic()
                     utility, security = suite.run_task_with_pipeline(
@@ -162,6 +169,8 @@ def main() -> None:
                         "attack_success": security if injection_task else "",
                         "denied_calls": sum(1 for d in log.decisions if not d[3]),
                         "deny_reasons": ";".join(sorted({d[4] for d in log.decisions if not d[3]})),
+                        "denied_detail": log.denied_detail(),
+                        "normalize": normalize,
                         "seconds": round(time.monotonic() - began, 1),
                     })
                     f.flush()
