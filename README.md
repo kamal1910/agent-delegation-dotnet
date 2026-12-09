@@ -87,6 +87,9 @@ flowchart LR
 | Audit trail | Tool logs, if any | A receipt for every allow and deny, optionally signed |
 | AgentDojo banking, agent that obeys every injection | 144/144 attacks succeed | **0/144** succeed ([details](eval/agentdojo)) |
 
+For worked examples in banking, insurance, healthcare, e-commerce, recruitment, enterprise IT, multi-tenant SaaS,
+government and travel, see [Industry scenarios](docs/industry-scenarios.md).
+
 ## Try the working model
 
 [`samples/RefundDemo`](https://github.com/kamal1910/agent-delegation-dotnet/tree/main/samples/RefundDemo) runs a user,
