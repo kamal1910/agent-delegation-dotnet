@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-08
+
+No library code changes since 0.6.1.
+
+### Documentation
+- The README's before-and-after diagrams are now PNG images, so they display on nuget.org as well as GitHub
+  (nuget.org showed the Mermaid source as text). The Mermaid sources are in `docs/images/*.mmd`.
+
 ## [0.6.1] - 2026-12-08
 
 No library code changes since 0.6.0. This release updates the README shown on nuget.org and adds evaluation
@@ -175,7 +183,8 @@ material to the repository.
 - `AgentDelegation.AspNetCore`: gateway middleware for tool APIs or YARP.
 - `AgentDelegation.SemanticKernel`: function filter that marks tool and sub-agent results as untrusted.
 
-[Unreleased]: https://github.com/kamal1910/agent-delegation-dotnet/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/kamal1910/agent-delegation-dotnet/compare/v0.6.2...HEAD
+[0.6.2]: https://github.com/kamal1910/agent-delegation-dotnet/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/kamal1910/agent-delegation-dotnet/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/kamal1910/agent-delegation-dotnet/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/kamal1910/agent-delegation-dotnet/compare/v0.4.2...v0.5.0
