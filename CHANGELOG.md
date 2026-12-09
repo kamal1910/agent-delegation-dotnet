@@ -6,7 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-08
+
+No library code changes since 0.6.0. This release updates the README shown on nuget.org and adds evaluation
+material to the repository.
+
+### Documentation
+- README: a "Before and after" section with two diagrams and a comparison table showing how a prompt-injected
+  agent with the user's full authority issues an attacker's refund, and how the gateway denies it.
+- `docs/industry-scenarios.md`: worked scenarios for banking, insurance, healthcare, e-commerce, recruitment,
+  enterprise IT, multi-tenant SaaS, government and travel, each with the approved scope and the gateway's answer
+  to every hijacked call.
+- README links are absolute so they work on nuget.org. The README cites the paper's Zenodo DOI.
+
 ### Added
+- `eval/agentdojo/run_llm.py`: runs Claude Sonnet 5.5 and Haiku 5.5 on the AgentDojo banking suite with and
+  without the gateway. Neither model followed an injection in 288 attacked runs. With exact matching the gateway
+  denied 20 (Sonnet) and 18 (Haiku) legitimate calls, all equivalent values written differently.
+- AgentDojo gate normalization: payee names resolve to accounts from the user's own outgoing and scheduled
+  payments, and bound name, street and city values are compared case- and whitespace-insensitively (city without
+  state or ZIP). With it the rerun had no denials, and the hijacked-agent result is unchanged (0/144).
 - `eval/agentdojo/propose_scope.py`: Claude proposes each AgentDojo task's root scope from the user's request alone
   (structured output, refusal fallbacks on), saved to JSON. `run_ground_truth.py --proposed-scopes` adds a
   `gateway-proposed` mode to measure how many tasks such scopes cover and how many attacks they stop.
@@ -156,7 +175,8 @@ All notable changes to this project are documented here. The format follows
 - `AgentDelegation.AspNetCore`: gateway middleware for tool APIs or YARP.
 - `AgentDelegation.SemanticKernel`: function filter that marks tool and sub-agent results as untrusted.
 
-[Unreleased]: https://github.com/kamal1910/agent-delegation-dotnet/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/kamal1910/agent-delegation-dotnet/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/kamal1910/agent-delegation-dotnet/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/kamal1910/agent-delegation-dotnet/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/kamal1910/agent-delegation-dotnet/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/kamal1910/agent-delegation-dotnet/compare/v0.4.1...v0.4.2

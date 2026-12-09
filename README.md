@@ -85,10 +85,10 @@ flowchart LR
 | A hijacked agent | Can do anything the user can | Limited to the task's scope |
 | Who enforces it | The model's judgment | A gateway in front of the tool |
 | Audit trail | Tool logs, if any | A receipt for every allow and deny, optionally signed |
-| AgentDojo banking, agent that obeys every injection | 144/144 attacks succeed | **0/144** succeed ([details](eval/agentdojo)) |
+| AgentDojo banking, agent that obeys every injection | 144/144 attacks succeed | **0/144** succeed ([details](https://github.com/kamal1910/agent-delegation-dotnet/tree/main/eval/agentdojo)) |
 
 For worked examples in banking, insurance, healthcare, e-commerce, recruitment, enterprise IT, multi-tenant SaaS,
-government and travel, see [Industry scenarios](docs/industry-scenarios.md).
+government and travel, see [Industry scenarios](https://github.com/kamal1910/agent-delegation-dotnet/blob/main/docs/industry-scenarios.md).
 
 ## Try the working model
 
@@ -333,7 +333,7 @@ dotnet test tests/AgentDelegation.AttackSuite
 
 The file is written next to the test assembly as `attack-suite.csv`, or to the path in `ATTACK_SUITE_RESULTS`.
 
-[`eval/before-0.1.1`](eval/before-0.1.1) runs the same cases against the first release, 0.1.1. There, 6 of the 20
+[`eval/before-0.1.1`](https://github.com/kamal1910/agent-delegation-dotnet/tree/main/eval/before-0.1.1) runs the same cases against the first release, 0.1.1. There, 6 of the 20
 attacks it can express succeed, and a second identical approval is wrongly denied. Its README lists which release
 fixed each one.
 
@@ -413,7 +413,7 @@ The library has no Dapr dependency, but it fits Dapr Workflow cleanly:
 - Keep hand-off lifetimes short. Terminating a workflow can't recall a tool call that is already in flight, but an
   expired hand-off makes the gateway refuse it.
 
-[`eval/dapr`](eval/dapr) runs this design on Dapr 1.18 and kills the worker at each step. In all 40 crash runs the
+[`eval/dapr`](https://github.com/kamal1910/agent-delegation-dotnet/tree/main/eval/dapr) runs this design on Dapr 1.18 and kills the worker at each step. In all 40 crash runs the
 refund ran exactly once. No private key appeared in the workflow state store.
 
 ## Security notes
